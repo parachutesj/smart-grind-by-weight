@@ -1,7 +1,5 @@
 #pragma once
 #include <Arduino.h>
-#include <driver/rmt_tx.h>
-#include <driver/rmt_encoder.h>
 #include <functional>
 #include "../config/constants.h"
 
@@ -15,11 +13,9 @@ private:
     bool grinding;
     bool initialized;
 
-    // RMT pulse control
-    rmt_channel_handle_t rmt_channel;
-    rmt_encoder_handle_t current_encoder;
+    // Relay pulse control (active-high: HIGH = relay on, LOW = off)
     bool pulse_active;
-    bool rmt_initialized;
+    unsigned long pulse_end_time;
 
     // Motor settling tracking
     unsigned long motor_start_time;
@@ -34,11 +30,11 @@ public:
     void init(int pin);
     void start();
     void stop();
-    
-    // RMT-based precise pulse control
+
+    // Timed relay pulse (non-blocking: poll is_pulse_complete() until true)
     void start_pulse_rmt(uint32_t duration_ms);
     bool is_pulse_complete();
-    
+
     bool is_grinding() const { return grinding; }
     bool is_initialized() const { return initialized; }
     bool is_motor_settled() const;
