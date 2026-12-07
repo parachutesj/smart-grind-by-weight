@@ -16,6 +16,7 @@ Compatibility guide for Smart Grind-by-Weight modification across grinder models
 | [**Mignon Zero**](https://www.eureka.co.it/en/products/eureka+1920/mignon+grinders/zero+range/74.aspx) | 🔧 **Extra hardware** | Custom mount + relay | 🏗️ **WIP design** | Requires 230V optocoupler relay (3.3V logic) + external USB power |
 | [**Gaggia MDF55**](https://www.gaggia.com/product/g-grinder/) | 🔄 **Likely compatible** | Screen replacement | ✅ **Ready** | Untested. Rebranded Specialita with same screen |
 | [**Atom series**](https://www.eureka.co.it/en/products/eureka+1920/commercial+grinders/atom+range/8.aspx) | ❓ **Unknown** | Research needed | ❌ **None** | Internals unknown |
+| [**Mazzer Super Jolly Electronic**](https://www.mazzer.com/) | 🔧 **Extra hardware** | 12V relay + custom mount | ✅ **Ready (Super Jolly)** | 12V motor-control relay on GPIO16 + 12V→5V supply. Screw terminals make wiring easy. Electronics likely fit most Mazzer (Robur / Super Jolly / Mini). See **[Mazzer build guide](mazzer.md)** |
 
 ## Methods Explained
 
