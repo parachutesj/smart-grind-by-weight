@@ -46,7 +46,8 @@ So the power chain is:
 
 ## 3D printed parts
 
-Files: [`3d_files/mazzer/`](../3d_files/mazzer/)
+- **MakerWorld:** [Mazzer Super Jolly Grind-by-Weight Mod](https://makerworld.com/en/models/3768534-mazzer-super-jolly-grind-by-weight-mod)
+- **Source STLs in this repo:** [`3d_files/mazzer/`](../3d_files/mazzer/)
 
 | Part | File | Purpose |
 |------|------|---------|
