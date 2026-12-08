@@ -10,7 +10,7 @@ Adaptation of the Smart Grind-by-Weight mod for **Mazzer** grinders.
 
 I own a **Mazzer Super Jolly Electronic** (build years ~2010–2023): a single-dosing grinder with a timer touch panel on top. The grinder's control board sends a **12 V signal to a relay board** to start the motor. On this model there are **screw terminals** where the display wires attach, which makes the modification very easy.
 
-- **Electronics:** Should work for more or less all Mazzer models with the same 12 V relay control — Robur, Super Jolly, Mini, etc.
+- **Electronics:** Should work for more or less all Mazzer models with the same 12 V relay control — Major, Super Jolly, Mini, etc.
 - **3D parts:** As far as I know these only fit the **Super Jolly**. The electronics approach is model-independent.
 
 ## How it works
@@ -31,7 +31,7 @@ So the power chain is:
 - The **12 V power supply** sits in the bottom of the grinder, behind the grinder's power switch.
 - A **relay module** driven by the **ESP32 on GPIO16** switches the motor control signal.
 
-> **Alternative:** You can skip the 12 V path and use a separate relay to drive the motor directly, but then you have to handle the high inrush current when the motor starts spinning. The 12 V-signal approach above reuses the grinder's own motor control and is much simpler.
+> **Alternative:** You can skip the 12 V path and use a separate relay to drive the motor directly, but then you have to handle the high inrush current when the motor starts spinning. The 12 V-signal approach above reuses the grinder's own motor control and is much simpler and safer.
 
 ## Parts list (in addition to the original design)
 
@@ -55,6 +55,8 @@ So the power chain is:
 | **Base plate cover** | `SJ_Deckel.stl` | Covers the base plate, electronics and screws. |
 | **Holder** | `SJ_Halter.stl` | Portafilter / dosing-cup holder that sits on top of the load cell. |
 | **Display fascia** | `SJ_Verkleidung.stl` | Holds the display and covers the large opening in the grinder housing. |
+| **Display fascia version B** | `SJ_VerkleidungB.stl` | Holds the display and covers the large opening in the grinder housing. It is a bit longer in case you want to adjust the angle a bit with the chute adapter - see below. |
+| **Chute adapter** | `SJ_Adapter.stl` | A tiny adapter which tilts the chute a bit. Due to the buildup on front the porta filter holder is further away from the grinder and the espresso might shoot outside. |
 
 **Print material:** I printed the parts in **PC filament** for extra durability. **PETG** or even **PLA** might also work — not tested.
 
@@ -91,6 +93,10 @@ So the power chain is:
 - Final result shown (the holder still needs to be colored).
 - I left the original control unit with its touch panel mounted on top, and 3D printed the **display fascia** (`SJ_Verkleidung.stl`) to hold the Waveshare display and cover the large housing opening. Space is very limited, so this is not optimal.
 
+**Chute adapter**
+
+In case the espresso is not hitting the portafilter very well, you can tilt the chute a bit with a tiny adapter which fits between the grinder and the chute. 
+
 ## Firmware
 
 The Mazzer / Waveshare v1.1 hardware differences are selected at **build time** via a PlatformIO profile, so the default firmware stays unchanged for Eureka / Waveshare v1 users. The profiles live on this fork (branch `mazzer-support`).
@@ -120,3 +126,8 @@ Other options for mounting the touchscreen:
 
 - The grinder works without its original control unit, so you could design a custom top cover and put the touchscreen there. The top diameter is ~120 mm, though, so the small display might look a bit lost.
 - There are several chute mods for this grinder online — using one of those as a starting point and integrating the display there may be the nicest option. Feel free to go ahead and design one.
+- The challenge is electrostatic charging. If we print parts, it might only work with ESD filament or it produces a mess. To be tested.
+
+## Fusion files
+
+If you need to adapt the design, I can provide the fusion files. As I am still in testing mode, updates might reach the repository during next days. If you want to start, reach out to me and we can discuss.
