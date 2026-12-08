@@ -179,14 +179,17 @@ class GrinderTool:
     def cmd_build(self, args: argparse.Namespace) -> int:
         """Build firmware using PlatformIO."""
         self.print_header("Building Firmware")
-        
+
         if not self.check_venv():
             return 1
-        
+
+        profile = getattr(args, 'profile', None) or 'waveshare-esp32s3-touch-amoled-164'
+        self.print_info(f"Build profile (PlatformIO env): {profile}")
+
         # Use PlatformIO from the project venv
         result = self.run_command([
-            str(self.venv_python), "-m", "platformio", "run", 
-            "-e", "waveshare-esp32s3-touch-amoled-164"
+            str(self.venv_python), "-m", "platformio", "run",
+            "-e", profile
         ])
         
         if result.returncode == 0:
@@ -468,16 +471,22 @@ def create_parser() -> argparse.ArgumentParser:
     
     # Build & Upload Commands
     build_parser = subparsers.add_parser('build', help='Build firmware using PlatformIO')
-    
+    build_parser.add_argument('--profile', default='waveshare-esp32s3-touch-amoled-164',
+                              help='PlatformIO environment to build (default: Eureka + Waveshare v1). '
+                                   'Examples: mazzer-v11, eureka-v11')
+
     upload_parser = subparsers.add_parser('upload', help='Upload firmware via BLE OTA')
     upload_parser.add_argument('firmware', nargs='?', help='Path to firmware .bin file (finds latest if not specified)')
     upload_parser.add_argument('--force-full', action='store_true', help='Force full firmware update (skip delta patching)')
     upload_parser.add_argument('--device', default='GrindByWeight', help='Specify device name')
-    
+
     build_upload_parser = subparsers.add_parser('build-upload', help='Build firmware and upload via BLE')
+    build_upload_parser.add_argument('--profile', default='waveshare-esp32s3-touch-amoled-164',
+                                     help='PlatformIO environment to build (default: Eureka + Waveshare v1). '
+                                          'Examples: mazzer-v11, eureka-v11')
     build_upload_parser.add_argument('--force-full', action='store_true', help='Force full firmware update (skip delta patching)')
     build_upload_parser.add_argument('--device', default='GrindByWeight', help='Specify device name')
-    
+
     # Data & Analysis Commands
     export_parser = subparsers.add_parser('export', help='Export grind data from device to database')
     export_parser.add_argument('--db', help='Specify database file (default: grinder_data.db)')

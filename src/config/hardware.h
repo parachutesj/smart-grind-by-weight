@@ -9,6 +9,19 @@
 // be modified when changing hardware components.
 
 //------------------------------------------------------------------------------
+// BOARD REVISION
+//------------------------------------------------------------------------------
+// Waveshare ESP32-S3 Touch AMOLED 1.64" board revision.
+//   v1   (default): LCD_CS = GPIO9,  motor relay on GPIO18
+//   v1.1          : LCD_CS = GPIO46 (LCD_CS was moved); GPIO18 is now taken by
+//                   the display, so the motor relay moves to the free GPIO16.
+// Override at build time with -DBOARD_WAVESHARE_REV=11 (see the mazzer-v11 /
+// eureka-v11 environments in platformio.ini and docs/mazzer.md).
+#ifndef BOARD_WAVESHARE_REV
+#define BOARD_WAVESHARE_REV 1
+#endif
+
+//------------------------------------------------------------------------------
 // GPIO PIN ASSIGNMENTS
 //------------------------------------------------------------------------------
 // Touch Controller (I2C)
@@ -17,7 +30,11 @@
 #define HW_TOUCH_I2C_ADDRESS 0x38                                              // I2C address of FT3168 touch controller
 
 // Display Controller (QSPI)
-#define HW_DISPLAY_CS_PIN 46                                                   // SPI chip select for display controller (Waveshare v1.1: LCD_CS moved GPIO9->GPIO46)
+#if BOARD_WAVESHARE_REV >= 11
+#define HW_DISPLAY_CS_PIN 46                                                  // SPI chip select (Waveshare v1.1: LCD_CS moved GPIO9->GPIO46)
+#else
+#define HW_DISPLAY_CS_PIN 9                                                   // SPI chip select (Waveshare v1)
+#endif
 #define HW_DISPLAY_SCK_PIN 10                                                  // SPI clock for display controller
 #define HW_DISPLAY_D0_PIN 11                                                   // SPI data line 0 (QSPI mode)
 #define HW_DISPLAY_D1_PIN 12                                                   // SPI data line 1 (QSPI mode)

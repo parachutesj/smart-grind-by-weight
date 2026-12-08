@@ -38,7 +38,7 @@ So the power chain is:
 - 12 V power supply
 - 5 V power regulator
 - 5 V relay board
-- 10 kΩ resistor (pull-down on the relay input, see [Firmware](#firmware))
+- A 10 kΩ resistor on the relay input to keep the motor off during boot (pull-down for an active-high relay board, pull-up for active-low — see [Firmware](#firmware))
 - A few 3 mm screws and one 3 mm threaded insert
 - A few 2 mm screws to mount the ESP32 on the cover
 - 3D printed Mazzer parts (see below)
@@ -93,12 +93,24 @@ So the power chain is:
 
 ## Firmware
 
-This build uses the [`mazzer-support`](https://github.com/parachutesj/smart-grind-by-weight/tree/mazzer-support) branch, which contains the following changes vs. the Eureka default:
+The Mazzer / Waveshare v1.1 hardware differences are selected at **build time** via a PlatformIO profile, so the default firmware stays unchanged for Eureka / Waveshare v1 users. The profiles live on this fork (branch `mazzer-support`).
 
-- **Motor relay on GPIO16** (`HW_MOTOR_RELAY_PIN`). GPIO18 — the default — is occupied on the Waveshare v1.1 board.
-- **Direct active-high relay control:** the motor pin is driven directly (`HIGH` = relay on, motor running; `LOW` = off) instead of the RMT peripheral used for the Eureka build.
-- **Boot safety:** the relay pin floats for ~150 ms after power-on/reset before firmware init runs, so add a **10 kΩ pull-down resistor** to GND on the relay input to keep the motor off during boot.
-- **Display chip-select on GPIO46** (`HW_DISPLAY_CS_PIN`) for the **Waveshare v1.1** board (the v1.1 revision swapped LCD_CS from GPIO9 to GPIO46). Skip this if you have a v1 board.
+Build and flash with the `mazzer-v11` profile:
+
+```bash
+python3 tools/grinder.py build-upload --profile mazzer-v11
+# or directly with PlatformIO:
+pio run -e mazzer-v11
+```
+
+What the profile changes vs. the Eureka default (build flags, see `platformio.ini`):
+
+- **`-DBOARD_WAVESHARE_REV=11`** → display chip-select on **GPIO46** (v1.1 moved LCD_CS from GPIO9) and the motor relay on **GPIO16** (GPIO18 is occupied by the display on v1.1).
+- **`-DGRINDER_MOTOR_CONTROL_RELAY`** → the motor pin is switched directly instead of via the RMT peripheral used for the Eureka build.
+
+**Relay polarity:** the `mazzer-v11` profile assumes an **active-high** relay board (HIGH = motor on), which is what this build uses. For a common **active-low** relay module, add `-DGRINDER_RELAY_ACTIVE_LOW` to the profile's build flags in `platformio.ini`.
+
+**Boot safety:** the relay pin floats for ~150 ms after power-on/reset before firmware init runs, so add an external resistor on the relay input to keep the motor off during boot — a **10 kΩ pull-down** for an active-high board, or a **pull-up** for an active-low board.
 
 ## Status & ideas
 

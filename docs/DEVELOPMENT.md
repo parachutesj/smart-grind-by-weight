@@ -69,6 +69,35 @@ The project has three build targets:
 
 ---
 
+## 🎛️ Hardware Build Profiles
+
+The targets above assume a **Waveshare v1 board + Eureka grinder** (RMT motor control). Board-revision and grinder differences are selectable at build time via compile flags, so the default firmware stays unchanged for existing users:
+
+| Flag | Default | Effect |
+|------|---------|--------|
+| `BOARD_WAVESHARE_REV` | `1` | `=11` → display CS on GPIO46 **and** motor relay on GPIO16 (Waveshare v1.1; GPIO18 is taken by the display) |
+| `GRINDER_MOTOR_CONTROL_RELAY` | unset (RMT) | set → switch the motor pin directly instead of via the RMT peripheral |
+| `GRINDER_RELAY_ACTIVE_LOW` | unset (active-high) | set → relay LOW = on / HIGH = off (for active-low relay boards) |
+
+Ready-made profiles in `platformio.ini`:
+
+| Environment | Board | Grinder / motor control |
+|-------------|-------|-------------------------|
+| `waveshare-esp32s3-touch-amoled-164` | v1 | Eureka (RMT) — default |
+| `mazzer-v11` | v1.1 | Mazzer (relay, active-high) |
+| `eureka-v11` | v1.1 | Eureka (RMT) |
+
+Build a profile via the project tool or PlatformIO directly:
+
+```bash
+python3 tools/grinder.py build-upload --profile mazzer-v11
+pio run -e mazzer-v11
+```
+
+For an active-low relay board, append `-DGRINDER_RELAY_ACTIVE_LOW` to the profile's `build_flags`. See **[mazzer.md](mazzer.md)** for the full Mazzer build.
+
+---
+
 ## 🚀 Building & Flashing
 
 ### Development Platform
