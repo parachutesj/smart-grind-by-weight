@@ -202,6 +202,10 @@ python3 tools/venv/bin/python -m platformio run --target upload -e waveshare-esp
 # Or for the V2 hardware revision
 python3 tools/venv/bin/python -m platformio run --target upload -e waveshare-esp32s3-touch-amoled-164-v2
 
+# Or for Mazzer (relay motor control), see mazzer.md
+python3 tools/venv/bin/python -m platformio run --target upload -e mazzer-v2
+python3 tools/venv/bin/python -m platformio run --target upload -e mazzer-v1
+
 # Or for debug target
 python3 tools/venv/bin/python -m platformio run --target upload -e waveshare-esp32s3-touch-amoled-164-debug
 
@@ -215,6 +219,7 @@ erasing Wi-Fi credentials, settings, grind history or screensavers, use:
 ```bash
 python3 tools/grinder.py flash-usb --hardware v1 --port COM15
 python3 tools/grinder.py flash-usb --hardware v2 --port COM15
+python3 tools/grinder.py flash-usb --hardware v2 --grinder mazzer --port COM15
 ```
 
 The tool reads the board's OTA selection metadata and writes the application
