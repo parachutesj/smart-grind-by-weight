@@ -93,12 +93,32 @@ So the power chain is:
 
 ## Firmware
 
-This build uses the [`mazzer-support`](https://github.com/parachutesj/smart-grind-by-weight/tree/mazzer-support) branch, which contains the following changes vs. the Eureka default:
+The Mazzer differences (motor switched by a relay instead of the RMT peripheral) are selected at **build time**, so the standard firmware stays unchanged for Eureka users. This builds on the community firmware (v1.5.9+), which already provides the Waveshare V1/V2 board variants.
 
-- **Motor relay on GPIO16** (`HW_MOTOR_RELAY_PIN`). GPIO18 — the default — is occupied on the Waveshare v1.1 board.
-- **Direct active-high relay control:** the motor pin is driven directly (`HIGH` = relay on, motor running; `LOW` = off) instead of the RMT peripheral used for the Eureka build.
-- **Boot safety:** the relay pin floats for ~150 ms after power-on/reset before firmware init runs, so add a **10 kΩ pull-down resistor** to GND on the relay input to keep the motor off during boot.
-- **Display chip-select on GPIO46** (`HW_DISPLAY_CS_PIN`) for the **Waveshare v1.1** board (the v1.1 revision swapped LCD_CS from GPIO9 to GPIO46). Skip this if you have a v1 board.
+Pick the profile matching your board revision and build/flash it:
+
+| Board | PlatformIO env | `grinder.py` | Motor relay pin |
+|-------|----------------|--------------|-----------------|
+| Waveshare V2 (SH8601 display, HX711 SCK on GPIO1) | `mazzer-v2` | `--hardware v2 --grinder mazzer` | GPIO16 |
+| Waveshare V1 | `mazzer-v1` | `--hardware v1 --grinder mazzer` | GPIO18 |
+
+```bash
+python3 tools/grinder.py build-upload --hardware v2 --grinder mazzer
+# or directly with PlatformIO:
+pio run -e mazzer-v2
+```
+
+> The V1 and V2 display firmware images are **not interchangeable**; the wrong one normally boots to a black screen. See [DEVELOPMENT.md](DEVELOPMENT.md#mazzer-targets-mazzer-v1--mazzer-v2).
+
+What the Mazzer profiles change vs. the standard build:
+
+- **`-DGRINDER_MOTOR_CONTROL_RELAY`** → the motor pin is switched directly (HIGH = motor on) instead of via the RMT peripheral used for Eureka. Pulses are timed in software.
+- The firmware image name gets a `-mazzer` suffix, so the web OTA ("update from GitHub") never replaces a Mazzer build with the standard Eureka image. Update Mazzer builds via BLE/USB from your own build.
+- Archived builds go to `firmware_cache/mazzer-v1/` or `firmware_cache/mazzer-v2/`.
+
+**Relay polarity:** the profiles assume an **active-high** relay board (HIGH = motor on). For a common **active-low** relay module, add `-DGRINDER_RELAY_ACTIVE_LOW` to the profile's `build_flags` in `platformio.ini`.
+
+**Boot safety:** the relay pin floats for ~150 ms after power-on/reset before firmware init runs, so add an external resistor on the relay input to keep the motor off during boot — a **10 kΩ pull-down** for an active-high board, or a **pull-up** for an active-low board.
 
 ## Status & ideas
 

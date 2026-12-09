@@ -8,13 +8,36 @@
 #include "mock_hx711_driver.h"
 #endif
 
+#ifdef GRINDER_MOTOR_CONTROL_RELAY
+// Relay motor control: the grinder motor is switched via a relay on a single GPIO.
+// Polarity depends on the relay board: active-high (SSRs, some modules) vs the
+// common active-low module. Default is active-high; define GRINDER_RELAY_ACTIVE_LOW
+// for active-low boards.
+//   ON  = relay closed, motor running
+//   OFF = relay open, motor off (also the state held at boot/idle)
+// NOTE: the pin floats for ~150ms after power-on/reset before init() runs, so add
+// an external resistor to keep the relay OFF during boot: a pull-down for
+// active-high boards, a pull-up for active-low boards.
+#ifdef GRINDER_RELAY_ACTIVE_LOW
+#define GRINDER_RELAY_ON  LOW
+#define GRINDER_RELAY_OFF HIGH
+#else
+#define GRINDER_RELAY_ON  HIGH
+#define GRINDER_RELAY_OFF LOW
+#endif
+#endif
+
 void Grinder::init(int pin) {
     if (initialized) return;
     motor_pin = pin;
     grinding = false;
     pulse_active = false;
+#ifdef GRINDER_MOTOR_CONTROL_RELAY
+    pulse_end_time = 0;
+#else
     rmt_initialized = false;
     current_encoder = nullptr;
+#endif
     motor_start_time = 0;
 
     // Initialize background indicator
@@ -25,7 +48,14 @@ void Grinder::init(int pin) {
     initialized = true;
     return;
 #endif
-    
+
+#ifdef GRINDER_MOTOR_CONTROL_RELAY
+    // Drive the relay OFF (motor off) as early as possible.
+    gpio_reset_pin(static_cast<gpio_num_t>(motor_pin));
+    pinMode(motor_pin, OUTPUT);
+    digitalWrite(motor_pin, GRINDER_RELAY_OFF);
+    initialized = true;
+#else
     // Initialize RMT for all motor control (both continuous and pulse)
     rmt_tx_channel_config_t tx_chan_config = {
         .gpio_num = (gpio_num_t)motor_pin,
@@ -52,6 +82,7 @@ void Grinder::init(int pin) {
     }
     rmt_initialized = true;
     initialized = true;
+#endif
 }
 
 void Grinder::start() {
@@ -64,6 +95,16 @@ void Grinder::start() {
     emit_background_change(true);
     return;
 #endif
+#ifdef GRINDER_MOTOR_CONTROL_RELAY
+    if (!initialized) return;
+
+    pulse_active = false;
+    motor_start_time = millis();
+
+    digitalWrite(motor_pin, GRINDER_RELAY_ON);
+    grinding = true;
+    emit_background_change(true);
+#else
     if (!initialized || !rmt_initialized) return;
 
     // Stop the old transaction before modifying its payload or encoder state.
@@ -89,6 +130,7 @@ void Grinder::start() {
     }
     grinding = true;
     emit_background_change(true);
+#endif
 }
 
 void Grinder::stop() {
@@ -100,6 +142,14 @@ void Grinder::stop() {
     emit_background_change(false);
     return;
 #endif
+#ifdef GRINDER_MOTOR_CONTROL_RELAY
+    if (!initialized) return;
+
+    digitalWrite(motor_pin, GRINDER_RELAY_OFF);
+    grinding = false;
+    pulse_active = false;
+    emit_background_change(false);
+#else
     if (!initialized || !rmt_initialized) return;
     
     // Stop RMT transmission (works for both infinite loop and finite pulses)
@@ -119,6 +169,7 @@ void Grinder::stop() {
     grinding = false;
     pulse_active = false;
     emit_background_change(false);
+#endif
 }
 
 void Grinder::start_pulse_rmt(uint32_t duration_ms) {
@@ -131,6 +182,17 @@ void Grinder::start_pulse_rmt(uint32_t duration_ms) {
     emit_background_change(true);
     return;
 #endif
+#ifdef GRINDER_MOTOR_CONTROL_RELAY
+    if (!initialized || duration_ms == 0) return;
+
+    motor_start_time = millis();
+    pulse_end_time = motor_start_time + duration_ms;
+
+    digitalWrite(motor_pin, GRINDER_RELAY_ON);
+    pulse_active = true;
+    grinding = true;
+    emit_background_change(true);
+#else
     if (!initialized || !rmt_initialized) return;
 
     stop();
@@ -173,6 +235,7 @@ void Grinder::start_pulse_rmt(uint32_t duration_ms) {
     pulse_active = true;
     grinding = true;
     emit_background_change(true);
+#endif
 }
 
 bool Grinder::is_pulse_complete() {
@@ -187,7 +250,18 @@ bool Grinder::is_pulse_complete() {
     return false;
 #endif
     if (!pulse_active) return true;
-    
+
+#ifdef GRINDER_MOTOR_CONTROL_RELAY
+    if ((long)(millis() - pulse_end_time) >= 0) {
+        digitalWrite(motor_pin, GRINDER_RELAY_OFF);
+        pulse_active = false;
+        grinding = false;
+        emit_background_change(false);
+        return true;
+    }
+
+    return false;
+#else
     // A queued transmission can still have a LOW GPIO before it starts.
     // Poll the driver non-blockingly, not the pin level.
     const esp_err_t result = rmt_tx_wait_all_done(rmt_channel, 0);
@@ -204,6 +278,7 @@ bool Grinder::is_pulse_complete() {
     }
     
     return false;
+#endif
 }
 
 bool Grinder::is_motor_settled() const {

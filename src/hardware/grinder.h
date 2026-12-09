@@ -1,7 +1,9 @@
 #pragma once
 #include <Arduino.h>
+#ifndef GRINDER_MOTOR_CONTROL_RELAY
 #include <driver/rmt_tx.h>
 #include <driver/rmt_encoder.h>
+#endif
 #include <functional>
 #include "../config/constants.h"
 
@@ -15,14 +17,20 @@ private:
     bool grinding;
     bool initialized = false;
 
-    // RMT pulse control
+    // Pulse control
+    bool pulse_active;
+#ifdef GRINDER_MOTOR_CONTROL_RELAY
+    // Relay backend: software-timed pulse end (polarity via GRINDER_RELAY_ON/OFF in grinder.cpp)
+    unsigned long pulse_end_time;
+#else
+    // RMT backend: hardware-timed pulse via the ESP32 RMT peripheral
     rmt_channel_handle_t rmt_channel;
     rmt_encoder_handle_t current_encoder;
-    bool pulse_active;
     bool rmt_initialized;
     // The asynchronous encoder reads this storage until completion or stop.
     static constexpr size_t kSymbolCount = 32;
     rmt_symbol_word_t symbols[kSymbolCount]{};
+#endif
 
     // Motor settling tracking
     unsigned long motor_start_time;
@@ -38,7 +46,7 @@ public:
     void start();
     void stop();
     
-    // RMT-based precise pulse control
+    // Timed motor pulse (non-blocking: poll is_pulse_complete() until true)
     void start_pulse_rmt(uint32_t duration_ms);
     bool is_pulse_complete();
     

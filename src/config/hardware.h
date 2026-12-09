@@ -16,6 +16,16 @@
 #define HW_TOUCH_I2C_SCL_PIN 48                                                // I2C clock pin for capacitive touch controller
 #define HW_TOUCH_I2C_ADDRESS 0x38                                              // I2C address of FT3168 touch controller
 
+// Motor control backend. The default build drives the grinder via the RMT
+// peripheral (Eureka). GRINDER_MOTOR_CONTROL_RELAY switches the motor pin
+// directly (Mazzer, see docs/mazzer.md). The suffix keeps GitHub OTA from
+// replacing a relay build with the standard RMT image.
+#ifdef GRINDER_MOTOR_CONTROL_RELAY
+#define HW_MOTOR_CONTROL_SUFFIX "-mazzer"
+#else
+#define HW_MOTOR_CONTROL_SUFFIX ""
+#endif
+
 // Display Controller (QSPI)
 #ifndef HW_DISPLAY_VARIANT_V2
 #define HW_DISPLAY_VARIANT_V2 0                                               // V1 remains the default hardware target
@@ -28,12 +38,12 @@
 #if HW_DISPLAY_VARIANT_V2
 #define HW_DISPLAY_REVISION "v2"
 #define HW_DISPLAY_DESCRIPTION "Waveshare ESP32-S3 Touch AMOLED 1.64 V2"
-#define HW_RELEASE_FIRMWARE_SUFFIX "-waveshare-164-v2"
+#define HW_RELEASE_FIRMWARE_SUFFIX "-waveshare-164-v2" HW_MOTOR_CONTROL_SUFFIX
 #define HW_DISPLAY_CS_PIN 46                                                   // V2 PCB chip select for SH8601 display controller
 #else
 #define HW_DISPLAY_REVISION "v1"
 #define HW_DISPLAY_DESCRIPTION "Waveshare ESP32-S3 Touch AMOLED 1.64 V1"
-#define HW_RELEASE_FIRMWARE_SUFFIX ""
+#define HW_RELEASE_FIRMWARE_SUFFIX "" HW_MOTOR_CONTROL_SUFFIX
 #define HW_DISPLAY_CS_PIN 9                                                    // V1 PCB chip select for CO5300 display controller
 #endif
 #define HW_DISPLAY_SCK_PIN 10                                                  // SPI clock for display controller

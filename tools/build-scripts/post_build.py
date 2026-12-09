@@ -47,7 +47,9 @@ def archive_firmware(source, target, env):
     # builds intentionally give V1 and V2 the same build number, so storing
     # both at firmware_cache/build_NNN.bin would silently overwrite V1.
     cache_dir = os.path.join(project_dir, "firmware_cache")
-    if pioenv.endswith("-v2"):
+    if pioenv.startswith("mazzer-"):
+        cache_dir = os.path.join(cache_dir, pioenv)
+    elif pioenv.endswith("-v2"):
         cache_dir = os.path.join(cache_dir, "waveshare-164-v2")
     
     # Get build number and firmware info
