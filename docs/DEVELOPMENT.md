@@ -203,8 +203,8 @@ python3 tools/venv/bin/python -m platformio run --target upload -e waveshare-esp
 python3 tools/venv/bin/python -m platformio run --target upload -e waveshare-esp32s3-touch-amoled-164-v2
 
 # Or for Mazzer (relay motor control), see mazzer.md
-python3 tools/venv/bin/python -m platformio run --target upload -e mazzer-v2
-python3 tools/venv/bin/python -m platformio run --target upload -e mazzer-v1
+tools/venv/bin/python -m platformio run --target upload -e mazzer-v2
+tools/venv/bin/python -m platformio run --target upload -e mazzer-v1
 
 # Or for debug target
 python3 tools/venv/bin/python -m platformio run --target upload -e waveshare-esp32s3-touch-amoled-164-debug
