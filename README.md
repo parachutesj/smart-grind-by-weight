@@ -49,9 +49,9 @@ The Eureka firmware and its RMT motor control are unchanged.
 ## Supported hardware
 
 - **Board:** Waveshare ESP32-S3-Touch-AMOLED-1.64 — **v1.1** (this build) or the original v1.
-  Note that the community firmware calls the v1.1 board "V2" in its code and build flags;
-  Waveshare itself only knows v1 and v1.1. The two boards need different display
-  firmware, so flash the matching profile.
+  Per Waveshare, v1 has its version silkscreen at the **top** of the PCB, v1.1 on the **right
+  side**, near the pin headers. The two boards need different display firmware, so flash the
+  matching profile. (The community firmware calls the v1.1 board "V2" in its code and build flags.)
 - **Load cell and HX711** as in the [standard parts list](docs/HARDWARE_INSTALLATION.md#parts-list).
 - **Mazzer extras:** 12 V supply, 5 V regulator, 5 V relay board and a 10 kΩ resistor to keep
   the motor off during boot — details in the [build guide](docs/mazzer.md#parts-list-in-addition-to-the-original-design).
@@ -84,18 +84,18 @@ hardware. The guide will be updated as the grinder proves itself in everyday use
 ```bash
 git clone https://github.com/parachutesj/smart-grind-by-weight.git
 cd smart-grind-by-weight
+python3 tools/grinder.py install        # once: sets up the build environment
 
-# Waveshare v1.1 board + Mazzer, flashed over USB the first time
-python3 tools/grinder.py build --hardware v11 --grinder mazzer
+# Waveshare v1.1 board + Mazzer, first flash over USB (builds, then flashes)
 tools/venv/bin/python -m platformio run --target upload -e mazzer-v11
 
 # later updates over Bluetooth
 python3 tools/grinder.py build-upload --hardware v11 --grinder mazzer
 ```
 
-PlatformIO's pinned platform needs **Python 3.10 or newer**. The
-[Mazzer build guide](docs/mazzer.md#firmware) and the
-[development guide](docs/DEVELOPMENT.md) cover profiles, relay polarity and boot safety.
+Requires **Python 3.10 or newer**. For the original v1 board use `mazzer-v1` /
+`--hardware v1`. The [Mazzer build guide](docs/mazzer.md#build-and-flash) explains how to
+tell the two boards apart and covers relay polarity and boot safety.
 
 ## Other grinders
 

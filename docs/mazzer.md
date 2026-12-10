@@ -95,7 +95,12 @@ So the power chain is:
 
 The Mazzer differences (motor switched by a relay instead of the RMT peripheral) are selected at **build time**, so the standard firmware stays unchanged for Eureka users. This builds on the community firmware (v1.5.9), which supports both Waveshare board generations.
 
-Pick the profile matching your board and build/flash it:
+**Which board do I have?** Waveshare distinguishes the two versions by where the version silkscreen is printed on the PCB:
+
+- **v1:** the version silkscreen is at the **top** of the PCB.
+- **v1.1:** the version silkscreen is on the **right side** of the PCB, near the pin headers.
+
+Pick the profile matching your board:
 
 | Board | PlatformIO env | `grinder.py` | Motor relay pin |
 |-------|----------------|--------------|-----------------|
@@ -104,15 +109,28 @@ Pick the profile matching your board and build/flash it:
 
 On the **v1.1** board the HX711 clock (SCK) goes to **GPIO1** (the community firmware notes that GPIO2 is bypassed on this revision) and the motor relay to **GPIO16** (GPIO18 is shared with the touch interrupt).
 
+### Build and flash
+
+Requirements: **Python 3.10 or newer** (PlatformIO's pinned platform needs it; the macOS system Python 3.9 is too old), Git and a USB cable.
+
 ```bash
+# 1. Get the code and set up the build environment (once)
+git clone https://github.com/parachutesj/smart-grind-by-weight.git
+cd smart-grind-by-weight
+python3 tools/grinder.py install
+
+# 2. First flash over USB (builds the firmware, then flashes it)
+tools/venv/bin/python -m platformio run --target upload -e mazzer-v11
+
+# 3. Later updates over Bluetooth (the device must be running and in range)
 python3 tools/grinder.py build-upload --hardware v11 --grinder mazzer
-# or directly with PlatformIO:
-pio run -e mazzer-v11
 ```
+
+Use `mazzer-v1` and `--hardware v1` for the original v1 board. If the ESP32 is not detected over USB, hold the **BOOT** button while plugging it in. To only build without flashing: `python3 tools/grinder.py build --hardware v11 --grinder mazzer`.
 
 > The two display firmware images are **not interchangeable**; the wrong one normally boots to a black screen. The v1.1 board uses a different display controller (SH8601) than the original v1. See [DEVELOPMENT.md](DEVELOPMENT.md#mazzer-targets-mazzer-v1--mazzer-v11).
 >
-> *Naming note:* the community firmware (and therefore its source code and build flags, e.g. `HW_DISPLAY_VARIANT_V2`) calls the v1.1 board "V2". Waveshare itself only knows v1 and v1.1, so this guide uses v1.1. `--hardware v2` is accepted as an alias for `v11`.
+> *Naming note:* the community firmware (and therefore its source code and build flags, e.g. `HW_DISPLAY_VARIANT_V2`) calls the v1.1 board "V2". Waveshare itself only names v1 and v1.1, so this guide uses v1.1. `--hardware v2` is accepted as an alias for `v11`.
 
 What the Mazzer profiles change vs. the standard build:
 
