@@ -93,28 +93,32 @@ So the power chain is:
 
 ## Firmware
 
-The Mazzer differences (motor switched by a relay instead of the RMT peripheral) are selected at **build time**, so the standard firmware stays unchanged for Eureka users. This builds on the community firmware (v1.5.9+), which already provides the Waveshare V1/V2 board variants.
+The Mazzer differences (motor switched by a relay instead of the RMT peripheral) are selected at **build time**, so the standard firmware stays unchanged for Eureka users. This builds on the community firmware (v1.5.9), which supports both Waveshare board generations.
 
-Pick the profile matching your board revision and build/flash it:
+Pick the profile matching your board and build/flash it:
 
 | Board | PlatformIO env | `grinder.py` | Motor relay pin |
 |-------|----------------|--------------|-----------------|
-| Waveshare V2 (SH8601 display, HX711 SCK on GPIO1) | `mazzer-v2` | `--hardware v2 --grinder mazzer` | GPIO16 |
-| Waveshare V1 | `mazzer-v1` | `--hardware v1 --grinder mazzer` | GPIO18 |
+| Waveshare ESP32-S3-Touch-AMOLED-1.64 **v1.1** (this build) | `mazzer-v11` | `--hardware v11 --grinder mazzer` | GPIO16 |
+| Waveshare ESP32-S3-Touch-AMOLED-1.64 v1 (original) | `mazzer-v1` | `--hardware v1 --grinder mazzer` | GPIO18 |
+
+On the **v1.1** board the HX711 clock (SCK) goes to **GPIO1** (the community firmware notes that GPIO2 is bypassed on this revision) and the motor relay to **GPIO16** (GPIO18 is shared with the touch interrupt).
 
 ```bash
-python3 tools/grinder.py build-upload --hardware v2 --grinder mazzer
+python3 tools/grinder.py build-upload --hardware v11 --grinder mazzer
 # or directly with PlatformIO:
-pio run -e mazzer-v2
+pio run -e mazzer-v11
 ```
 
-> The V1 and V2 display firmware images are **not interchangeable**; the wrong one normally boots to a black screen. See [DEVELOPMENT.md](DEVELOPMENT.md#mazzer-targets-mazzer-v1--mazzer-v2).
+> The two display firmware images are **not interchangeable**; the wrong one normally boots to a black screen. The v1.1 board uses a different display controller (SH8601) than the original v1. See [DEVELOPMENT.md](DEVELOPMENT.md#mazzer-targets-mazzer-v1--mazzer-v11).
+>
+> *Naming note:* the community firmware (and therefore its source code and build flags, e.g. `HW_DISPLAY_VARIANT_V2`) calls the v1.1 board "V2". Waveshare itself only knows v1 and v1.1, so this guide uses v1.1. `--hardware v2` is accepted as an alias for `v11`.
 
 What the Mazzer profiles change vs. the standard build:
 
 - **`-DGRINDER_MOTOR_CONTROL_RELAY`** → the motor pin is switched directly (HIGH = motor on) instead of via the RMT peripheral used for Eureka. Pulses are timed in software.
 - The firmware image name gets a `-mazzer` suffix, so the web OTA ("update from GitHub") never replaces a Mazzer build with the standard Eureka image. Update Mazzer builds via BLE/USB from your own build.
-- Archived builds go to `firmware_cache/mazzer-v1/` or `firmware_cache/mazzer-v2/`.
+- Archived builds go to `firmware_cache/mazzer-v1/` or `firmware_cache/mazzer-v11/`.
 
 **Relay polarity:** the profiles assume an **active-high** relay board (HIGH = motor on). For a common **active-low** relay module, add `-DGRINDER_RELAY_ACTIVE_LOW` to the profile's `build_flags` in `platformio.ini`.
 

@@ -27,6 +27,8 @@
 #endif
 
 // Display Controller (QSPI)
+// "V2" is the community firmware's name for the Waveshare ESP32-S3-Touch-AMOLED-1.64
+// v1.1 board (SH8601 display, CS on GPIO46, HX711 SCK on GPIO1, relay on GPIO16).
 #ifndef HW_DISPLAY_VARIANT_V2
 #define HW_DISPLAY_VARIANT_V2 0                                               // V1 remains the default hardware target
 #endif

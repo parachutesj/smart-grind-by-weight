@@ -294,12 +294,16 @@ class GrinderTool:
             self.print_error(f"Command failed: {e}")
             return 1
     
-    @staticmethod
-    def _build_environment(args: argparse.Namespace) -> str:
+    # Mazzer PlatformIO environments by board generation. The community firmware
+    # calls the Waveshare v1.1 board "V2" internally (args.hardware == "v2").
+    MAZZER_ENVIRONMENTS = {"v1": "mazzer-v1", "v2": "mazzer-v11"}
+
+    @classmethod
+    def _build_environment(cls, args: argparse.Namespace) -> str:
         """Map --hardware / --grinder to the PlatformIO environment name."""
         hardware = getattr(args, "hardware", "v1")
         if getattr(args, "grinder", "eureka") == "mazzer":
-            return f"mazzer-{hardware}"
+            return cls.MAZZER_ENVIRONMENTS[hardware]
         if hardware == "v2":
             return "waveshare-esp32s3-touch-amoled-164-v2"
         return "waveshare-esp32s3-touch-amoled-164"
@@ -563,7 +567,7 @@ class GrinderTool:
         """Flash a previously successful firmware image without rebuilding it."""
         self.print_header("Flashing Firmware over USB")
         if getattr(args, "grinder", "eureka") == "mazzer":
-            variant_dir = f"mazzer-{args.hardware}"
+            variant_dir = self.MAZZER_ENVIRONMENTS[args.hardware]
         else:
             variant_dir = "waveshare-164-v2" if args.hardware == "v2" else "waveshare-164-v1"
         firmware_path = Path(args.firmware).resolve() if args.firmware else None
@@ -747,6 +751,15 @@ class GrinderTool:
             self.print_error(f"Failed to run release script: {e}")
             return 1
 
+HARDWARE_HELP = ("Waveshare 1.64\" board generation to {action}: v1 (original) or v11 "
+                 "(Waveshare v1.1; 'v2' is accepted as an alias, the community firmware's name for it)")
+
+
+def hardware_arg(value: str) -> str:
+    """Normalize --hardware: v11 (Waveshare v1.1) is the community firmware's internal 'v2'."""
+    return "v2" if value.lower() in ("v11", "v1.1") else value.lower()
+
+
 def create_parser() -> argparse.ArgumentParser:
     """Create the argument parser with all subcommands."""
     parser = argparse.ArgumentParser(
@@ -769,7 +782,7 @@ def create_parser() -> argparse.ArgumentParser:
     
     # Build & Upload Commands
     build_parser = subparsers.add_parser('build', help='Build firmware using PlatformIO')
-    build_parser.add_argument('--hardware', choices=['v1', 'v2'], default='v1', help='Hardware generation to build')
+    build_parser.add_argument('--hardware', type=hardware_arg, choices=['v1', 'v2'], metavar='{v1,v11}', default='v1', help=HARDWARE_HELP.format(action='build'))
     build_parser.add_argument('--grinder', choices=['eureka', 'mazzer'], default='eureka', help='Grinder motor control: eureka (RMT, default) or mazzer (relay)')
     build_parser.add_argument('--jobs', type=int, default=min(8, os.cpu_count() or 1), help='Parallel compiler jobs (default: at most 8)')
     
@@ -781,13 +794,13 @@ def create_parser() -> argparse.ArgumentParser:
     usb_parser = subparsers.add_parser(
         'flash-usb', help='Flash an archived firmware image over USB without rebuilding')
     usb_parser.add_argument('firmware', nargs='?', help='Archived firmware .bin (latest matching hardware by default)')
-    usb_parser.add_argument('--hardware', choices=['v1', 'v2'], default='v1', help='Hardware generation to flash')
+    usb_parser.add_argument('--hardware', type=hardware_arg, choices=['v1', 'v2'], metavar='{v1,v11}', default='v1', help=HARDWARE_HELP.format(action='flash'))
     usb_parser.add_argument('--grinder', choices=['eureka', 'mazzer'], default='eureka', help='Grinder motor control: eureka (RMT, default) or mazzer (relay)')
     usb_parser.add_argument('--port', required=True, help='USB serial port, for example COM15')
     usb_parser.add_argument('--baud', type=int, default=921600, help='USB flashing baud rate')
     
     build_upload_parser = subparsers.add_parser('build-upload', help='Build firmware and upload via BLE')
-    build_upload_parser.add_argument('--hardware', choices=['v1', 'v2'], default='v1', help='Hardware generation to build and upload')
+    build_upload_parser.add_argument('--hardware', type=hardware_arg, choices=['v1', 'v2'], metavar='{v1,v11}', default='v1', help=HARDWARE_HELP.format(action='build and upload'))
     build_upload_parser.add_argument('--grinder', choices=['eureka', 'mazzer'], default='eureka', help='Grinder motor control: eureka (RMT, default) or mazzer (relay)')
     build_upload_parser.add_argument('--jobs', type=int, default=min(8, os.cpu_count() or 1), help='Parallel compiler jobs (default: at most 8)')
     build_upload_parser.add_argument('--force-full', action='store_true', help='Force full firmware update (skip delta patching)')

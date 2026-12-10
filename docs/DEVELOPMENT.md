@@ -100,11 +100,11 @@ The project has the following build targets:
 - **External GPIO:** HX711 SCK on GPIO 1; grinder motor control on GPIO 16 (GPIO 18 is reserved by `TP_INT`)
 - **Important:** V1 and V2 display firmware is not interchangeable; the wrong target normally boots to a black screen
 
-### Mazzer Targets: `mazzer-v1` / `mazzer-v2`
+### Mazzer Targets: `mazzer-v1` / `mazzer-v11`
 - **Use case:** Mazzer grinders, where the motor is switched by a relay (see **[mazzer.md](mazzer.md)**)
-- **Difference:** `-DGRINDER_MOTOR_CONTROL_RELAY` drives the motor pin directly instead of through the RMT peripheral; board pins follow the V1/V2 target
+- **Difference:** `-DGRINDER_MOTOR_CONTROL_RELAY` drives the motor pin directly instead of through the RMT peripheral; board pins follow the board generation (`mazzer-v11` = Waveshare v1.1, called "V2" by the community firmware)
 - **Optional:** `-DGRINDER_RELAY_ACTIVE_LOW` for active-low relay boards
-- **Build:** `python3 tools/grinder.py build --hardware v2 --grinder mazzer`
+- **Build:** `python3 tools/grinder.py build --hardware v11 --grinder mazzer`
 - **OTA:** the image carries a `-mazzer` release suffix, so GitHub web OTA cannot install the standard Eureka image over it
 
 ### Debug Target: `waveshare-esp32s3-touch-amoled-164-debug`
@@ -203,7 +203,7 @@ python3 tools/venv/bin/python -m platformio run --target upload -e waveshare-esp
 python3 tools/venv/bin/python -m platformio run --target upload -e waveshare-esp32s3-touch-amoled-164-v2
 
 # Or for Mazzer (relay motor control), see mazzer.md
-tools/venv/bin/python -m platformio run --target upload -e mazzer-v2
+tools/venv/bin/python -m platformio run --target upload -e mazzer-v11
 tools/venv/bin/python -m platformio run --target upload -e mazzer-v1
 
 # Or for debug target
@@ -219,7 +219,7 @@ erasing Wi-Fi credentials, settings, grind history or screensavers, use:
 ```bash
 python3 tools/grinder.py flash-usb --hardware v1 --port COM15
 python3 tools/grinder.py flash-usb --hardware v2 --port COM15
-python3 tools/grinder.py flash-usb --hardware v2 --grinder mazzer --port COM15
+python3 tools/grinder.py flash-usb --hardware v11 --grinder mazzer --port COM15
 ```
 
 The tool reads the board's OTA selection metadata and writes the application
