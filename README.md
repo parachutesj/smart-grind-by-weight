@@ -5,7 +5,7 @@ predictive grinding controller built on an ESP32-S3 AMOLED board and a load cell
 Tested on a **Mazzer Super Jolly Electronic**; the electronics should fit most
 Mazzer models with a 12 V motor-control relay signal (Robur, Super Jolly, Mini, …).
 
-![Mazzer Super Jolly Electronic](3d_files/fotos/assemled%20prototype.jpeg)
+![Mazzer Super Jolly Electronic](3d_files/fotos/final%20assembly.jpeg)
 
 > [!CAUTION]
 > This is an experimental modification of a **mains-powered appliance**.
