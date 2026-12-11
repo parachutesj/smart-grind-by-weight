@@ -55,8 +55,11 @@ So the power chain is:
 | **Base plate cover** | `SJ_Deckel.stl` | Covers the base plate, electronics and screws. |
 | **Holder** | `SJ_Halter.stl` | Portafilter / dosing-cup holder that sits on top of the load cell. |
 | **Display fascia** | `SJ_Verkleidung.stl` | Holds the display and covers the large opening in the grinder housing. |
+| **Display fascia variant B** | `SJ_VerkleidungB.stl` | Holds the display and covers the large opening in the grinder housing and is a tiny bit larger in case the chute tilt adapter is installed. |
+| **Chute tilt adapter** | `tiltadapter.stl` | With the assembly of the loadcell and the new porta filter holder, the chute is too far back. With the tilt adapter, it moves a bit towards the front and the espresso lands in the middle of the porta filter. |
 
 **Print material:** I printed the parts in **PC filament** for extra durability. **PETG** or even **PLA** might also work — not tested.
+Dut to shrinkage of PC filament, I added a correction factor of 99.6 in BambuStudio. Please check your filament prior printing. 
 
 ## Wiring
 
@@ -89,7 +92,7 @@ So the power chain is:
 ![Assembled prototype](../3d_files/fotos/assemled%20prototype.jpeg)
 
 - Final result shown (the holder still needs to be colored).
-- I left the original control unit with its touch panel mounted on top, and 3D printed the **display fascia** (`SJ_Verkleidung.stl`) to hold the Waveshare display and cover the large housing opening. Space is very limited, so this is not optimal.
+- I left the original control unit with its touch panel mounted on top, and 3D printed the **display fascia** (`SJ_Verkleidung.stl`) to hold the Waveshare display and cover the large housing opening. Space is very limited, so this is not optimal. If you use the tilt adapter, it is a bit better. 
 
 ## Firmware
 
