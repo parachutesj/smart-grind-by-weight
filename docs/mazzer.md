@@ -149,7 +149,8 @@ What the Mazzer profiles change vs. the standard build:
 
 This is a working prototype. I'll update this guide once the grinder proves reliable in everyday use.
 
-Other options for mounting the touchscreen:
+Other options for mounting the hardware:
 
-- The grinder works without its original control unit, so you could design a custom top cover and put the touchscreen there. The top diameter is ~120 mm, though, so the small display might look a bit lost.
-- There are several chute mods for this grinder online — using one of those as a starting point and integrating the display there may be the nicest option. Feel free to go ahead and design one.
+- The grinder works without its original control unit, so you could design a custom top cover and put the touchscreen there. The top diameter is ~120 mm, though, so the small display might look a bit lost. Potentially looking into other display options. 
+- There are several chute mods for this grinder online — using one of those as a starting point and integrating the display there may be the nicest option. Feel free to go ahead and design one, let me know of your ideas.
+- If you get your hands on a original Mazzer grind by weight porta filter holder, there would be the option to build the weight unit below the grinder - just like Mazzer is doing it on their commercial models. It should be easy achievable with a riser of aprox 3.5 - 4 cm. I would not want to try this without a holder made from metal. 
